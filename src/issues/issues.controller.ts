@@ -1,6 +1,15 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Request, UseGuards } from '@nestjs/common';
-import { IssuesService } from './issues.service';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { IssuesService } from './issues.service';
 
 @Controller('issues')
 @UseGuards(AuthGuard('jwt'))
@@ -14,45 +23,45 @@ export class IssuesController {
     body: {
       title: string;
       description?: string;
-      priority?: string;
-      project: string;   // project ID
-    }
+      priority?: 'low' | 'medium' | 'high';
+      status?: 'todo' | 'in_progress' | 'in_review' | 'done';
+      project: string;
+      dueDate?: string | null;
+      labels?: string[];
+    },
   ) {
+    console.log('🟢 IssuesController.create()', body);
     return this.issuesService.create(body, req.user.userId);
   }
 
   @Get('project/:projectId')
   findByProject(@Param('projectId') projectId: string) {
+    console.log('🟣 IssuesController.findByProject()', projectId);
     return this.issuesService.findByProject(projectId);
   }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.issuesService.findOne(id);
-  }
-
   @Patch(':id')
-  update(@Param('id') id: string, @Body() body: any) {
-    return this.issuesService.update(id, body);
-  }
+updateIssue(
+  @Param('id') id: string,
+  @Body()
+  body: {
+    title?: string;
+    description?: string;
+    priority?: 'low' | 'medium' | 'high';
+    status?: 'todo' | 'in_progress' | 'in_review' | 'done';
+    dueDate?: string | null;
+    labels?: string[];
+    assignee?: string | null;
+  },
+) {
+  return this.issuesService.updateIssue(id, body);
+}
+
 
   @Patch(':id/status')
-  updateStatus(@Param('id') id: string, @Body() body: { status: string }) {
+  updateStatus(
+    @Param('id') id: string,
+    @Body() body: { status: 'todo' | 'in_progress' | 'in_review' | 'done' },
+  ) {
     return this.issuesService.updateStatus(id, body.status);
-  }
-
-  @Patch(':id/assign')
-  assign(@Param('id') id: string, @Body() body: { userId: string }) {
-    return this.issuesService.assign(id, body.userId);
-  }
-
-  @Patch(':id/comment')
-  addComment(@Param('id') id: string, @Body() body: { comment: string }) {
-    return this.issuesService.addComment(id, body.comment);
-  }
-
-  @Delete(':id')
-  delete(@Param('id') id: string) {
-    return this.issuesService.delete(id);
   }
 }

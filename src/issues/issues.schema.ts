@@ -1,8 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
+export type IssueDocument = Issue & Document;
+
 @Schema({ timestamps: true })
-export class Issue extends Document {
+export class Issue {
   @Prop({ required: true })
   title: string;
 
@@ -13,13 +15,13 @@ export class Issue extends Document {
     enum: ['todo', 'in_progress', 'in_review', 'done'],
     default: 'todo',
   })
-  status: string;
+  status: 'todo' | 'in_progress' | 'in_review' | 'done';
 
   @Prop({
-    enum: ['highest', 'high', 'medium', 'low', 'lowest'],
+    enum: ['low', 'medium', 'high'],
     default: 'medium',
   })
-  priority: string;
+  priority: 'low' | 'medium' | 'high';
 
   @Prop({ type: Types.ObjectId, ref: 'Project', required: true })
   project: Types.ObjectId;
@@ -28,22 +30,13 @@ export class Issue extends Document {
   reporter: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId, ref: 'User', default: null })
-  assignee: Types.ObjectId;
+  assignee: Types.ObjectId | null;                       // ✅ ADDED
 
-  @Prop({ default: null })
-  dueDate: string; // YYYY-MM-DD
+  @Prop({ type: Date, default: null })
+  dueDate: Date | null;                                  // keep as date
 
   @Prop({ type: [String], default: [] })
   labels: string[];
-
-  @Prop({ default: null })
-  sprint: string;
-
-  @Prop({
-    type: [{ body: String, createdAt: Date }],
-    default: [],
-  })
-  comments: { body: string; createdAt: Date }[];
 }
 
 export const IssueSchema = SchemaFactory.createForClass(Issue);

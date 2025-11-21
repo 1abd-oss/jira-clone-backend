@@ -35,4 +35,5 @@ export class ProjectsController {
   remove(@Param('id') id: string, @Request() req) {
     return this.projectsService.delete(id, req.user.sub); // FIXED
   }
+
 }

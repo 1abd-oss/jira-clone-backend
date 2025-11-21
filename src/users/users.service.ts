@@ -12,9 +12,15 @@ export class UsersService {
     return createdUser.save();
   }
 
-  async findByEmail(email: string) {
-    return this.userModel.findOne({ email });
-  }
+ async findByEmail(email: string) {
+  console.log("🔍 findByEmail() called with:", email);
+
+  const user = await this.userModel.findOne({ email }).lean();
+  console.log("🔎 Found user in DB:", user);
+
+  return user;
+}
+
 
   async findAll() {
     return this.userModel.find();
